@@ -29,6 +29,7 @@ src/preprocess.py    feature windows per (namespace, decision week)
 src/train.py         baselines, ML models, hyperparameter selection, cost simulation, sensitivity
 src/apply_tiering.py inference: tier plan for the weeks after the trace
 src/make_figures.py  report figures, architecture diagram
+dashboard/app.py     Streamlit results dashboard (local or live from S3)
 cloud/deploy.sh      create the S3 bucket, upload, launch EC2, wait, download results
 cloud/run_on_ec2.sh  EC2 user-data that runs the pipeline and writes everything to S3
 cloud/teardown.sh    delete the instance (if any) and the bucket
@@ -81,6 +82,21 @@ python run_local.py --report
 macOS / Linux: same, with `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 Results are deterministic (fixed seeds, no early stopping, pinned library versions).
+
+## Dashboard
+
+```powershell
+streamlit run dashboard/app.py
+```
+
+Opens http://localhost:8501 with five tabs: policy comparison, model metrics, sensitivity,
+the tier plan per namespace (with a what-if slider for the read size), and the cloud run
+(timings and execution log). In the sidebar choose the data source:
+
+- **Local**: `results/local` from `python run_local.py`.
+- **AWS S3**: reads `s3://hotcold-tiering-<account-id>/results/` live after `cloud/deploy.sh`.
+  Put the Learner Lab keys (*AWS Details > AWS CLI: Show*) into `%USERPROFILE%\.aws\credentials`
+  (Windows) or `~/.aws/credentials`. Lab keys expire when the lab session ends.
 
 ## Dataset
 

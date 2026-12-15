@@ -42,6 +42,7 @@ def main():
     f["recommended_tier"] = [P.TIER_NAMES[j] for j in tier]
     f.to_csv(os.path.join(args.output, f"tiering_plan_{args.pop}.csv"), index=False)
     summary = {"pop": args.pop, "namespaces": int(len(f)), "inference_seconds": infer_s,
+               "alpha": float(bundle["alpha"]), "read_mb": float(bundle["read_mb"]),
                "tier_counts": {n: int((tier == j).sum()) for j, n in enumerate(P.TIER_NAMES)},
                "tier_gb": {n: float(f["vol_gb"][tier == j].sum()) for j, n in enumerate(P.TIER_NAMES)},
                "expected_cost_all_standard_usd": float(cost[:, 0].sum()),

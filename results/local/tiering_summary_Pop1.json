@@ -1,7 +1,9 @@
 {
   "pop": "Pop1",
   "namespaces": 9854,
-  "inference_seconds": 0.11562871932983398,
+  "inference_seconds": 0.11184096336364746,
+  "alpha": 3.0,
+  "read_mb": 16.0,
   "tier_counts": {
     "STANDARD": 6843,
     "STANDARD_IA": 1371,
