@@ -223,13 +223,16 @@ def main():
     # ---------------- III. Dataset
     n1, n2 = 12759, 4954
     write(par[19], [
-        "We use the Dropbox namespace access traces released with [1] (repository in [5]). Each record is a "
-        "namespace (a user or shared folder) with one value per week: the number of accesses and the stored volume "
-        "in bytes. Two points of presence are available: Pop1 (12,759 namespaces, 32 weeks from week 39 of 2013) and "
-        "Pop2 (4,954 namespaces, 48 weeks), about 6 MB of text in total. The repository has no licence file, so the "
+        "We use the Dropbox namespace access traces released with [1] (repository in [5]). The traces were "
+        "originally captured passively, with the Tstat flow monitor, at two points of presence (PoPs) of a European "
+        "ISP that serve residential households [9]: PoP-1 aggregates more than 25,000 households (about 80% ADSL, "
+        "the rest fiber) and PoP-2 more than 5,000 households, all on fiber. Each record is a namespace (a user or "
+        "shared Dropbox folder) with one value per week: the number of accesses and the stored volume in bytes. "
+        "The released files contain Pop1 (12,759 namespaces, 32 weeks from week 39 of 2013 to week 17 of 2014) and "
+        "Pop2 (4,954 namespaces, 48 weeks from week 27 of 2013 to week 21 of 2014), about 6 MB of text in total. The repository has no licence file, so the "
         "data is used for academic, non-commercial purposes with citation. Table I summarises the processed dataset."])
     fill_table(T[1], [
-        ["Name and source", "Dropbox namespace access traces, Pop1 and Pop2 [1], [5]"],
+        ["Name and source", "Dropbox namespace access traces, Pop1 and Pop2, two ISP PoPs [1], [5], [9]"],
         ["Size", f"Pop1: {n1:,} namespaces × 32 weeks; Pop2: {n2:,} × 48 weeks; 6 MB raw; "
                  f"{split1['n_train'] + split1['n_val'] + split1['n_test']:,} + "
                  f"{split2['n_train'] + split2['n_val'] + split2['n_test']:,} samples"],
@@ -483,6 +486,7 @@ def main():
         "Amazon Web Services, “Amazon S3 pricing” and AWS Price List API offer file AmazonS3/us-east-1 (published Dec. 14, 2026). [Online]. Available: https://aws.amazon.com/s3/pricing/. Accessed: Dec. 15, 2026.",
         "Amazon Web Services, “How S3 Intelligent-Tiering works,” Amazon S3 User Guide, 2026. [Online]. Available: https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html. Accessed: Dec. 15, 2026.",
         "F. Pedregosa et al., “Scikit-learn: Machine learning in Python,” Journal of Machine Learning Research, vol. 12, pp. 2825–2830, 2011.",
+        "G. D. Gonçalves, I. Drago, A. B. Vieira, A. P. Couto da Silva, J. M. Almeida, and M. Mellia, “Workload models and performance evaluation of cloud storage services,” Computer Networks, 2016, doi: 10.1016/j.comnet.2016.03.024.",
     ]
     p = par[71]
     for extra in (par[72], par[73], par[74]):

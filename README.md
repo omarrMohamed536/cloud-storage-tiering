@@ -102,5 +102,7 @@ the tier plan per namespace (with a what-if slider for the read size), and the c
 
 Dropbox namespace access traces released with Motta et al., *Computer Communications* 249
 (2026) 108437, at https://github.com/FlavioAAMotta/multi-class (folder `data/`). Pop1:
-12,759 namespaces x 32 weeks; Pop2: 4,954 namespaces x 48 weeks. The repository has no
+12,759 namespaces x 32 weeks; Pop2: 4,954 namespaces x 48 weeks. The traces were captured
+passively (Tstat) at two points of presence of a European ISP serving residential households
+(Gonçalves et al., *Computer Networks*, 2016, doi:10.1016/j.comnet.2016.03.024). The repository has no
 licence file; the data is used here for academic, non-commercial purposes with citation.
