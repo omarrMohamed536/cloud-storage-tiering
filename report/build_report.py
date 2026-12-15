@@ -336,8 +336,8 @@ def main():
         "preprocess.py (features), train.py (policies, model selection, sequential cost simulation, sensitivity), "
         "apply_tiering.py (inference and tier plan), make_figures.py; cloud/deploy.sh, run_on_ec2.sh and teardown.sh "
         "deploy, run and remove the AWS resources. The simulator replays decisions in time order, so every namespace "
-        "carries its current tier and time in tier from one decision to the next. Code repository: [link to the "
-        "team's repository]."])
+        "carries its current tier and time in tier from one decision to the next. Code repository: "
+        "https://github.com/omarrMohamed536/cloud-storage-tiering."])
 
     # ---------------- VI. Setup
     write(par[49], [
@@ -492,7 +492,7 @@ def main():
         p = after(p, f"[{i}]\t{r}")
 
     checks = [
-        "Link to code repository with a README explaining how to run the project: [repository link].",
+        "Link to code repository with a README explaining how to run the project: https://github.com/omarrMohamed536/cloud-storage-tiering.",
         "Cloud storage path of the raw and preprocessed dataset: s3://hotcold-tiering-<account-id>/raw/ and /processed/.",
         "Screenshots of the cloud console showing the services in Table II running: S3 bucket prefixes; EC2 instance running, then terminated.",
         f"Execution logs or job history showing the experiments ran on the cloud: s3://…/logs/run-{run_id}.log and runs/{run_id}/.",
