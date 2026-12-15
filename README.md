@@ -67,11 +67,18 @@ while it runs, and S3 storage of about 15 MB. The instance terminates itself, an
 
 ## Run locally
 
-```bash
+Python 3.11 to 3.13. Windows (PowerShell):
+
+```powershell
+git clone https://github.com/omarrMohamed536/cloud-storage-tiering.git
+cd cloud-storage-tiering
+py -3.12 -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements-dev.txt
-PY=python3 bash run_local.sh
-cd src && python make_figures.py
+python run_local.py --report
 ```
+
+macOS / Linux: same, with `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 Results are deterministic (fixed seeds, no early stopping, pinned library versions).
 
