@@ -1,0 +1,17 @@
+{
+  "pop": "Pop2",
+  "namespaces": 3922,
+  "inference_seconds": 0.04989910125732422,
+  "tier_counts": {
+    "STANDARD": 755,
+    "STANDARD_IA": 452,
+    "GLACIER_IR": 2715
+  },
+  "tier_gb": {
+    "STANDARD": 117.2448562271893,
+    "STANDARD_IA": 222.68173250555992,
+    "GLACIER_IR": 3765.9401591978967
+  },
+  "expected_cost_all_standard_usd": 86.89040749143345,
+  "expected_cost_plan_usd": 25.344378397662105
+}

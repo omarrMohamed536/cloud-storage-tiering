@@ -1,0 +1,83 @@
+# Learning-Based Hot and Cold Data Classification for Cost-Efficient Cloud Storage Tiering
+
+CS489 Phase 2 prototype. The system learns from weekly access traces which data is
+hot or cold and places every namespace in the cheapest Amazon S3 storage class
+(S3 Standard, S3 Standard-IA or S3 Glacier Instant Retrieval) for the next four
+weeks. It runs end to end on AWS: Amazon S3 holds the data, code, models and
+results, and an Amazon EC2 t3.micro instance runs preprocessing, training,
+evaluation and inference, then terminates itself.
+
+## Results (test period, default cost model: 16 MB read per access)
+
+| Policy | Pop1 saving vs. all-Standard | Pop2 saving |
+|---|---|---|
+| Rule on last access (baseline) | 6.7 % | 8.0 % |
+| S3 Intelligent-Tiering (simulated) | 13.5 % | 12.9 % |
+| HistGradientBoosting classifier | 40.2 % | 27.4 % |
+| Cost-sensitive classifier | 46.9 % | 32.5 % |
+| **Access forecast + cost model (proposed)** | **46.7 %** | **34.9 %** |
+| Oracle (perfect knowledge) | 55.7 % | 50.3 % |
+
+Full numbers: `results/local/summary.csv`, `metrics_Pop*.json`, `sensitivity.csv`; figures in `figures/`.
+
+## Layout
+
+```
+data/raw/            Dropbox access traces (access_PopN.txt, vol_bytes_PopN.txt)
+src/pricing.py       S3 price list (us-east-1, AWS Price List API, 2026-12-14) and cost model
+src/preprocess.py    feature windows per (namespace, decision week)
+src/train.py         baselines, ML models, hyperparameter selection, cost simulation, sensitivity
+src/apply_tiering.py inference: tier plan for the weeks after the trace
+src/make_figures.py  report figures, architecture diagram
+cloud/deploy.sh      create the S3 bucket, upload, launch EC2, wait, download results
+cloud/run_on_ec2.sh  EC2 user-data that runs the pipeline and writes everything to S3
+cloud/teardown.sh    delete the instance (if any) and the bucket
+run_local.sh         same pipeline on a laptop (development only)
+report/              report builder and the generated Phase 2 report
+```
+
+## Run on AWS (about 10 minutes, no cost to you)
+
+Works in AWS Academy Learner Lab (uses the existing `LabInstanceProfile`) and in a normal
+account inside the Free Tier (`t3.micro`, a few MB in S3).
+
+1. Start the lab, open the AWS console, then open **CloudShell** (top bar icon), region **us-east-1**.
+2. Get the code and run:
+   ```bash
+   git clone https://github.com/omarrMohamed536/cloud-storage-tiering.git
+   cd cloud-storage-tiering
+   bash cloud/deploy.sh
+   ```
+3. The script prints the instance id, waits until the run finishes and the instance has
+   terminated, then shows `results/cloud/cloud_timing.json` and `summary.csv`.
+4. Take the console screenshots listed in the report appendix (S3 bucket folders, EC2
+   instance while running and terminated, run log in `logs/`, Billing/credit page).
+5. Download `results/cloud/` (CloudShell: *Actions > Download file*) and rebuild the report
+   and slides with the cloud timings (`pip install -r requirements-dev.txt`):
+   `python3 report/build_report.py --cloud results/cloud` and
+   `python3 report/build_slides.py --cloud results/cloud`.
+6. When the report is final: `bash cloud/teardown.sh`.
+
+Outside Learner Lab, create an instance profile whose role can read and write the bucket
+and pass it with `INSTANCE_PROFILE=<name> bash cloud/deploy.sh`.
+
+**What could bill:** only the EC2 instance (t3.micro, about $0.0104/h, Free Tier eligible)
+while it runs, and S3 storage of about 15 MB. The instance terminates itself, and
+`teardown.sh` removes the bucket.
+
+## Run locally
+
+```bash
+pip install -r requirements-dev.txt
+PY=python3 bash run_local.sh
+cd src && python make_figures.py
+```
+
+Results are deterministic (fixed seeds, no early stopping, pinned library versions).
+
+## Dataset
+
+Dropbox namespace access traces released with Motta et al., *Computer Communications* 249
+(2026) 108437, at https://github.com/FlavioAAMotta/multi-class (folder `data/`). Pop1:
+12,759 namespaces x 32 weeks; Pop2: 4,954 namespaces x 48 weeks. The repository has no
+licence file; the data is used here for academic, non-commercial purposes with citation.

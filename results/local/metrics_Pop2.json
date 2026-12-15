@@ -1,0 +1,220 @@
+{
+  "split": {
+    "train_points": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "val_points": [
+      24
+    ],
+    "test_points": [
+      28,
+      32,
+      36,
+      40,
+      44
+    ],
+    "n_train": 6252,
+    "n_val": 2390,
+    "n_test": 15506
+  },
+  "selected_hyperparameters": {
+    "ml_classifier": {
+      "learning_rate": 0.1,
+      "max_leaf_nodes": 31
+    },
+    "ml_classifier_cost_sensitive": {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 15
+    },
+    "ml_forecast_cost": {
+      "learning_rate": 0.1,
+      "max_leaf_nodes": 31,
+      "volume_weighted": false,
+      "alpha": 1.0
+    }
+  },
+  "forecaster": {
+    "test_mae_accesses": 32.638435187000034,
+    "test_poisson_deviance": 122.96629231498586,
+    "naive_last4_mae": 30.644847155939637,
+    "train_seconds": 1.0575063228607178,
+    "inference_ms_per_1k": 10.699775623964616
+  },
+  "policies": {
+    "all_standard": {
+      "storage_access": 325.8113071853611,
+      "switch": 0.0,
+      "total": 325.8113071853611,
+      "tier_moves": 0,
+      "sim_seconds": 0.03283858299255371,
+      "accuracy": 0.23332903392235263,
+      "macro_f1": 0.12612424179042042,
+      "f1_per_tier": {
+        "STANDARD": 0.37837272537126126,
+        "STANDARD_IA": 0.0,
+        "GLACIER_IR": 0.0
+      },
+      "tier_share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "saving_vs_standard_pct": 0.0
+    },
+    "rule_last_access": {
+      "storage_access": 290.11663919314447,
+      "switch": 9.695757960969857,
+      "total": 299.8123971541143,
+      "tier_moves": 4034,
+      "sim_seconds": 0.03200244903564453,
+      "accuracy": 0.43409002966593574,
+      "macro_f1": 0.3406860670042015,
+      "f1_per_tier": {
+        "STANDARD": 0.4564004025985909,
+        "STANDARD_IA": 0.03720716582452917,
+        "GLACIER_IR": 0.5284506325894844
+      },
+      "tier_share": [
+        0.47149490519798787,
+        0.2244937443570231,
+        0.30401135044498906
+      ],
+      "saving_vs_standard_pct": 7.979744550871414
+    },
+    "ml_classifier": {
+      "storage_access": 218.2866561818165,
+      "switch": 18.299713567376973,
+      "total": 236.5863697491935,
+      "tier_moves": 2504,
+      "sim_seconds": 0.6873922348022461,
+      "accuracy": 0.808912678962982,
+      "macro_f1": 0.5477287706604046,
+      "f1_per_tier": {
+        "STANDARD": 0.6402584155049303,
+        "STANDARD_IA": 0.11587301587301588,
+        "GLACIER_IR": 0.8870548806032676
+      },
+      "tier_share": [
+        0.1460079969044241,
+        0.02495808074293822,
+        0.8290339223526377
+      ],
+      "saving_vs_standard_pct": 27.385463754149452,
+      "train_seconds": 2.767888069152832
+    },
+    "ml_classifier_cost_sensitive": {
+      "storage_access": 208.2049448512413,
+      "switch": 11.598675024199363,
+      "total": 219.80361987544066,
+      "tier_moves": 2606,
+      "sim_seconds": 0.5898935794830322,
+      "accuracy": 0.7359731716754805,
+      "macro_f1": 0.4772624787706479,
+      "f1_per_tier": {
+        "STANDARD": 0.575090207788976,
+        "STANDARD_IA": 0.031185031185031187,
+        "GLACIER_IR": 0.8255121973379367
+      },
+      "tier_share": [
+        0.2849864568554108,
+        0.005739713659228686,
+        0.7092738294853606
+      ],
+      "saving_vs_standard_pct": 32.53652803695065,
+      "train_seconds": 1.5992565155029297
+    },
+    "ml_forecast_cost_alpha1": {
+      "storage_access": 210.98288388349675,
+      "switch": 1.218525169297469,
+      "total": 212.20140905279422,
+      "tier_moves": 2078,
+      "sim_seconds": 0.2707681655883789,
+      "accuracy": 0.6615503675996388,
+      "macro_f1": 0.4923154954793587,
+      "f1_per_tier": {
+        "STANDARD": 0.5876252209781968,
+        "STANDARD_IA": 0.12174550788412175,
+        "GLACIER_IR": 0.7675757575757576
+      },
+      "tier_share": [
+        0.31387849864568557,
+        0.11956661937314587,
+        0.5665548819811685
+      ],
+      "saving_vs_standard_pct": 34.869845099615205
+    },
+    "ml_forecast_cost_no_switch": {
+      "storage_access": 197.2819628566839,
+      "switch": 18.961639620121158,
+      "total": 216.24360247680505,
+      "tier_moves": 3764,
+      "sim_seconds": 0.27826666831970215,
+      "accuracy": 0.7086934090029666,
+      "macro_f1": 0.5327970780419399,
+      "f1_per_tier": {
+        "STANDARD": 0.6477953184540011,
+        "STANDARD_IA": 0.13184713375796178,
+        "GLACIER_IR": 0.8187487819138569
+      },
+      "tier_share": [
+        0.2405520443699213,
+        0.1462014703985554,
+        0.6132464852315233
+      ],
+      "saving_vs_standard_pct": 33.62919036024144
+    },
+    "ml_forecast_cost": {
+      "storage_access": 210.98288388349675,
+      "switch": 1.218525169297469,
+      "total": 212.20140905279422,
+      "tier_moves": 2078,
+      "sim_seconds": 0.31771135330200195,
+      "accuracy": 0.6615503675996388,
+      "macro_f1": 0.4923154954793587,
+      "f1_per_tier": {
+        "STANDARD": 0.5876252209781968,
+        "STANDARD_IA": 0.12174550788412175,
+        "GLACIER_IR": 0.7675757575757576
+      },
+      "tier_share": [
+        0.31387849864568557,
+        0.11956661937314587,
+        0.5665548819811685
+      ],
+      "saving_vs_standard_pct": 34.869845099615205,
+      "train_seconds": 1.0575063228607178
+    },
+    "oracle": {
+      "storage_access": 132.28787725355764,
+      "switch": 29.690953641709825,
+      "total": 161.97883089526746,
+      "tier_moves": 3437,
+      "sim_seconds": 0.026944637298583984,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "f1_per_tier": {
+        "STANDARD": 1.0,
+        "STANDARD_IA": 1.0,
+        "GLACIER_IR": 1.0
+      },
+      "tier_share": [
+        0.23332903392235263,
+        0.05630078679220947,
+        0.7103701792854379
+      ],
+      "saving_vs_standard_pct": 50.28446609340227
+    },
+    "s3_intelligent_tiering": {
+      "storage_access": 283.6199795584048,
+      "switch": 0.0,
+      "total": 283.6199795584048,
+      "tier_moves": null,
+      "saving_vs_standard_pct": 12.949620438726129
+    }
+  },
+  "wall_seconds": 32.826168060302734,
+  "read_mb": 16.0
+}

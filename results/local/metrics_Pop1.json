@@ -1,0 +1,216 @@
+{
+  "split": {
+    "train_points": [
+      8,
+      12
+    ],
+    "val_points": [
+      16
+    ],
+    "test_points": [
+      20,
+      24,
+      28
+    ],
+    "n_train": 10718,
+    "n_val": 6425,
+    "n_test": 24860
+  },
+  "selected_hyperparameters": {
+    "ml_classifier": {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 15
+    },
+    "ml_classifier_cost_sensitive": {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 15
+    },
+    "ml_forecast_cost": {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 31,
+      "volume_weighted": true,
+      "alpha": 3.0
+    }
+  },
+  "forecaster": {
+    "test_mae_accesses": 21.33542649060766,
+    "test_poisson_deviance": 46.86184128434728,
+    "naive_last4_mae": 22.457602574416732,
+    "train_seconds": 0.9817335605621338,
+    "inference_ms_per_1k": 8.001139541834664
+  },
+  "policies": {
+    "all_standard": {
+      "storage_access": 315.39638209932104,
+      "switch": 0.0,
+      "total": 315.39638209932104,
+      "tier_moves": 0,
+      "sim_seconds": 0.04366350173950195,
+      "accuracy": 0.2411102172164119,
+      "macro_f1": 0.12951319115835871,
+      "f1_per_tier": {
+        "STANDARD": 0.38853957347507617,
+        "STANDARD_IA": 0.0,
+        "GLACIER_IR": 0.0
+      },
+      "tier_share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "saving_vs_standard_pct": 0.0
+    },
+    "rule_last_access": {
+      "storage_access": 284.3786923910677,
+      "switch": 9.793628428810917,
+      "total": 294.1723208198786,
+      "tier_moves": 6785,
+      "sim_seconds": 0.04528498649597168,
+      "accuracy": 0.36991150442477877,
+      "macro_f1": 0.2980852511990601,
+      "f1_per_tier": {
+        "STANDARD": 0.43476493011435835,
+        "STANDARD_IA": 0.04188626907073509,
+        "GLACIER_IR": 0.4176045544120867
+      },
+      "tier_share": [
+        0.5503218020917136,
+        0.22389380530973452,
+        0.2257843925985519
+      ],
+      "saving_vs_standard_pct": 6.729329340486467
+    },
+    "ml_classifier": {
+      "storage_access": 162.33358752725965,
+      "switch": 26.328033598654628,
+      "total": 188.66162112591428,
+      "tier_moves": 6431,
+      "sim_seconds": 0.6283645629882812,
+      "accuracy": 0.7493161705551086,
+      "macro_f1": 0.616783808204231,
+      "f1_per_tier": {
+        "STANDARD": 0.7095343680709535,
+        "STANDARD_IA": 0.2983156798055218,
+        "GLACIER_IR": 0.8425013767362174
+      },
+      "tier_share": [
+        0.21242960579243766,
+        0.16552695092518102,
+        0.6220434432823814
+      ],
+      "saving_vs_standard_pct": 40.18269332382415,
+      "train_seconds": 1.9649200439453125
+    },
+    "ml_classifier_cost_sensitive": {
+      "storage_access": 156.02832063470396,
+      "switch": 11.394805538864972,
+      "total": 167.42312617356893,
+      "tier_moves": 3486,
+      "sim_seconds": 0.686664342880249,
+      "accuracy": 0.616532582461786,
+      "macro_f1": 0.42556321678203135,
+      "f1_per_tier": {
+        "STANDARD": 0.5508379888268157,
+        "STANDARD_IA": 0.027988338192419825,
+        "GLACIER_IR": 0.6978633233268585
+      },
+      "tier_share": [
+        0.5509251810136766,
+        0.0028559935639581656,
+        0.44621882542236524
+      ],
+      "saving_vs_standard_pct": 46.9165990240034,
+      "train_seconds": 1.8843441009521484
+    },
+    "ml_forecast_cost_alpha1": {
+      "storage_access": 152.95372733893515,
+      "switch": 2.1017549779030498,
+      "total": 155.0554823168382,
+      "tier_moves": 3190,
+      "sim_seconds": 0.345733642578125,
+      "accuracy": 0.5331456154465004,
+      "macro_f1": 0.44247141734350753,
+      "f1_per_tier": {
+        "STANDARD": 0.569159566635111,
+        "STANDARD_IA": 0.17329956584659914,
+        "GLACIER_IR": 0.5849551195488124
+      },
+      "tier_share": [
+        0.5237329042638778,
+        0.15623491552695093,
+        0.32003218020917135
+      ],
+      "saving_vs_standard_pct": 50.837900775916346
+    },
+    "ml_forecast_cost_no_switch": {
+      "storage_access": 172.65836729608225,
+      "switch": 36.67520052413959,
+      "total": 209.33356782022184,
+      "tier_moves": 3555,
+      "sim_seconds": 0.3696565628051758,
+      "accuracy": 0.37743362831858407,
+      "macro_f1": 0.29563988118987766,
+      "f1_per_tier": {
+        "STANDARD": 0.48320434711015975,
+        "STANDARD_IA": 0.08240953775360803,
+        "GLACIER_IR": 0.32130575870586525
+      },
+      "tier_share": [
+        0.7360418342719227,
+        0.1261866452131939,
+        0.13777152051488334
+      ],
+      "saving_vs_standard_pct": 33.62841817434009
+    },
+    "ml_forecast_cost": {
+      "storage_access": 164.48974955128514,
+      "switch": 3.6069822151070814,
+      "total": 168.09673176639222,
+      "tier_moves": 2320,
+      "sim_seconds": 0.3183708190917969,
+      "accuracy": 0.40454545454545454,
+      "macro_f1": 0.321576467770264,
+      "f1_per_tier": {
+        "STANDARD": 0.49408484029068783,
+        "STANDARD_IA": 0.09770603228547153,
+        "GLACIER_IR": 0.3729385307346327
+      },
+      "tier_share": [
+        0.7109412711182622,
+        0.12325020112630732,
+        0.16580852775543042
+      ],
+      "saving_vs_standard_pct": 46.70302473112798,
+      "train_seconds": 0.9817335605621338
+    },
+    "oracle": {
+      "storage_access": 119.76653810447057,
+      "switch": 19.86010020118595,
+      "total": 139.6266383056565,
+      "tier_moves": 6584,
+      "sim_seconds": 0.03695487976074219,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "f1_per_tier": {
+        "STANDARD": 1.0,
+        "STANDARD_IA": 1.0,
+        "GLACIER_IR": 1.0
+      },
+      "tier_share": [
+        0.2411102172164119,
+        0.06613032984714401,
+        0.6927594529364441
+      ],
+      "saving_vs_standard_pct": 55.72979075527669
+    },
+    "s3_intelligent_tiering": {
+      "storage_access": 272.6895080671855,
+      "switch": 0.0,
+      "total": 272.6895080671855,
+      "tier_moves": null,
+      "saving_vs_standard_pct": 13.540698770186522
+    }
+  },
+  "wall_seconds": 39.20468759536743,
+  "read_mb": 16.0
+}
