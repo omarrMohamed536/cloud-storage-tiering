@@ -91,13 +91,16 @@ def architecture(out):
         if label:
             ax.text((x1 + x2) / 2, (y1 + y2) / 2 + dy, label, ha="center", fontsize=6.2, color=DARK)
 
-    ax.add_patch(FancyBboxPatch((17, 1), 82, 50, boxstyle="round,pad=0.4", fc="none", ec="#ff9900", lw=1.2, ls="--"))
-    ax.text(19, 48.5, "AWS Cloud - us-east-1", fontsize=7.5, color="#b36b00", weight="bold")
-    box(1, 30, 13, 13, "Operator", "laptop or\nCloudShell\n(AWS CLI)", "#f1f3f4")
+    ax.add_patch(FancyBboxPatch((17, 1), 82, 50, boxstyle="round,pad=0.4", fc="none", ec="#0078d4", lw=1.2, ls="--"))
+    ax.text(19, 48.5, "Microsoft Azure - resource group hotcold-tiering-rg (Azure for Students)", fontsize=7.5,
+            color="#005a9e", weight="bold")
+    box(1, 30, 13, 13, "Operator", "Azure Cloud Shell\n(Azure CLI)\ndeploy.sh", "#f1f3f4")
     box(1, 6, 13, 13, "Dataset", "Dropbox access\ntraces Pop1/Pop2\n(GitHub, 6 MB)", "#f1f3f4")
-    box(24, 26, 26, 19, "Amazon S3 bucket", "raw/  code/  processed/\nmodels/  results/  runs/  logs/\nSSE-S3 encryption,\npublic access blocked", "#e6f4ea")
-    box(60, 26, 36, 19, "Amazon EC2 t3.micro (AL2023)", "user-data pipeline (Python 3.11):\n1 preprocess.py  feature windows\n2 train.py  baseline + ML + S3 cost sim\n3 apply_tiering.py  tier plan\nself-terminates when done", "#e8f0fe")
-    box(24, 4, 26, 15, "IAM", "LabRole via\nLabInstanceProfile\n(no keys on instance)", "#fef7e0")
+    box(24, 26, 26, 19, "Azure Blob Storage", "container tiering:\nraw/  code/  processed/\nmodels/  results/  runs/  logs/\n"
+        "encrypted, HTTPS only,\nno public access", "#e6f4ea")
+    box(60, 26, 36, 19, "Azure VM (B-series, Ubuntu 24.04)", "cloud-init pipeline (Python 3.12):\n1 preprocess.py  feature windows\n"
+        "2 train.py  baseline + ML + cost sim\n3 apply_tiering.py  tier plan\nshuts down, then deleted", "#e8f0fe")
+    box(24, 4, 26, 15, "Access control", "container SAS token,\nread/write, expires 6 h\n(no account key on VM)", "#fef7e0")
     box(60, 4, 36, 15, "Outputs", "metrics JSON, summary.csv,\nsensitivity.csv, tiering plan\nper namespace, run log", "#fce8e6")
     arrow(14, 36.5, 24, 36.5, "deploy.sh", 1.0)
     arrow(14, 12.5, 24, 30, "upload raw", -3)
@@ -105,7 +108,7 @@ def architecture(out):
     arrow(60, 31, 50, 31, "outputs", 1.0)
     arrow(37, 19, 37, 26, "")
     arrow(50, 13, 60, 30, "")
-    ax.text(52.5, 14.5, "role", fontsize=6.2, color=DARK)
+    ax.text(52.5, 14.5, "SAS", fontsize=6.2, color=DARK)
     arrow(78, 26, 78, 19, "")
     fig.savefig(os.path.join(out, "fig1_architecture.png"), dpi=220, bbox_inches="tight")
 

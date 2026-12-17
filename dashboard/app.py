@@ -4,9 +4,9 @@
 
 Data source (sidebar):
   Local      reads results/local (after `python run_local.py`)
-  AWS S3     reads s3://<bucket>/results/ live, written by the EC2 run
-             (needs AWS credentials in the environment, e.g. the Learner Lab
-             "AWS Details" keys in ~/.aws/credentials)
+  Azure Blob reads results/ live from the Blob Storage container written by
+             the Azure VM run, through the read-only link that cloud/collect.sh
+             prints (https://<account>.blob.core.windows.net/tiering?<SAS>)
 """
 import io
 import json
@@ -41,35 +41,47 @@ class LocalSource:
         self.folder = Path(folder)
         self.label = str(self.folder)
 
-    def read(self, name):
-        path = self.folder / name
+    def read(self, name, prefix=""):
+        path = self.folder / prefix / name
         return path.read_bytes() if path.exists() else None
 
-    def list_logs(self):
-        return []
+    def list_logs(self):  # results/cloud/logs/ after cloud/collect.sh
+        return sorted((f"logs/{p.name}" for p in (self.folder / "logs").glob("*.log")), reverse=True)
 
 
-class S3Source:
-    def __init__(self, bucket, region):
-        import boto3
-        self.s3 = boto3.client("s3", region_name=region)
-        self.bucket = bucket
-        self.label = f"s3://{bucket}/results/"
+class BlobSource:
+    """Azure Blob Storage container read through a read-only SAS link (no SDK needed)."""
+
+    def __init__(self, sas_url):
+        base, _, self.sas = sas_url.strip().partition("?")
+        self.base = base.rstrip("/")
+        self.label = self.base + "/results/"
+
+    def _get(self, url):
+        import urllib.error
+        import urllib.request
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"x-ms-version": "2023-11-03"}),
+                                        timeout=30) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            raise
 
     def read(self, name, prefix="results/"):
-        try:
-            return self.s3.get_object(Bucket=self.bucket, Key=prefix + name)["Body"].read()
-        except self.s3.exceptions.NoSuchKey:
-            return None
+        return self._get(f"{self.base}/{prefix}{name}?{self.sas}")
 
     def list_logs(self):
-        r = self.s3.list_objects_v2(Bucket=self.bucket, Prefix="logs/")
-        return sorted((o["Key"] for o in r.get("Contents", [])), reverse=True)
+        import xml.etree.ElementTree as ET
+        b = self._get(f"{self.base}?restype=container&comp=list&prefix=logs/&{self.sas}")
+        names = [e.text for e in ET.fromstring(b).iter("Name")] if b else []
+        return sorted(names, reverse=True)
 
 
 @st.cache_data(ttl=60, show_spinner=False)
-def load(kind, where, region):
-    src = LocalSource(where) if kind == "Local" else S3Source(where, region)
+def load(kind, where):
+    src = LocalSource(where) if kind == "Local" else BlobSource(where)
     out = {"label": src.label, "metrics": {}, "plan": {}, "plan_summary": {}}
     for f, key in (("summary.csv", "summary"), ("sensitivity.csv", "sensitivity")):
         b = src.read(f)
@@ -94,38 +106,38 @@ def load(kind, where, region):
 
 # ---------------------------------------------------------------- sidebar
 st.sidebar.title("🗄️ Storage tiering")
-kind = st.sidebar.radio("Data source", ["Local", "AWS S3"], help="Local: results/local on this machine. "
-                        "AWS S3: results written by the EC2 run, read live from the bucket.")
+kind = st.sidebar.radio("Data source", ["Local", "Azure Blob"], help="Local: a results folder on this machine "
+                        "(results/local, or results/cloud downloaded from the Azure run). "
+                        "Azure Blob: results written by the Azure VM run, read live from Blob Storage.")
 if kind == "Local":
     where = st.sidebar.text_input("Results folder", str(ROOT / "results" / "local"))
-    region = None
 else:
-    where = st.sidebar.text_input("S3 bucket", placeholder="hotcold-tiering-<account-id>")
-    region = st.sidebar.text_input("Region", "us-east-1")
-    if st.sidebar.button("Refresh from S3"):
+    where = st.sidebar.text_input("Container link (read-only SAS)", type="password",
+                                  placeholder="https://<account>.blob.core.windows.net/tiering?sv=...")
+    if st.sidebar.button("Refresh from Azure"):
         load.clear()
     if not where:
-        st.info("Enter the bucket name created by `cloud/deploy.sh` (hotcold-tiering-<account-id>).")
+        st.info("Paste the read-only link that `bash cloud/collect.sh` printed at the end of the Azure run.")
         st.stop()
 
 try:
-    data = load(kind, where, region)
+    data = load(kind, where)
 except Exception as e:  # noqa: BLE001
     st.error(f"Could not read results: {e}")
-    if kind == "AWS S3":
-        st.caption("Check that your AWS credentials are set (Learner Lab: AWS Details > AWS CLI, paste into "
-                   "~/.aws/credentials) and that the session has not expired.")
+    if kind == "Azure Blob":
+        st.caption("Check the link: it is valid for 7 days after the run. Run `bash cloud/collect.sh` again in "
+                   "Azure Cloud Shell for a new one.")
     st.stop()
 
 if data["summary"] is None or not data["metrics"]:
-    st.warning(f"No results found in {data['label']}. Run `python run_local.py` (local) or `bash cloud/deploy.sh` (AWS).")
+    st.warning(f"No results found in {data['label']}. Run `python run_local.py` (local) or `bash cloud/deploy.sh` (Azure).")
     st.stop()
 
 pops = list(data["metrics"])
 pop = st.sidebar.selectbox("Trace", pops, help="Pop1: 12,759 namespaces × 32 weeks. Pop2: 4,954 × 48 weeks.")
 st.sidebar.caption(f"Source: `{data['label']}`")
 if data["timing"]:
-    st.sidebar.success(f"EC2 run {data['timing']['run_id']} · {data['timing']['total_s']} s")
+    st.sidebar.success(f"Azure run {data['timing']['run_id']} · {data['timing']['total_s']} s")
 
 m = data["metrics"][pop]
 pol = m["policies"]
@@ -266,13 +278,15 @@ with tabs[3]:
 with tabs[4]:
     t = data["timing"]
     if not t:
-        st.info("No EC2 run found in this source. Switch the data source to **AWS S3** after running `bash cloud/deploy.sh`.")
+        st.info("No cloud run found in this source. Run `bash cloud/deploy.sh` in Azure Cloud Shell, then choose "
+                "**Azure Blob** (or the downloaded results/cloud folder).")
     else:
         c = st.columns(4)
         c[0].metric("Preprocess", f"{t['preprocess_s']} s")
         c[1].metric("Train + evaluate", f"{t['train_eval_s']} s")
         c[2].metric("Inference", f"{t['inference_s']} s")
-        c[3].metric("Total on t3.micro", f"{t['total_s']} s", f"≈ ${t['total_s'] / 3600 * 0.0104:.4f} compute", delta_color="off")
+        c[3].metric(f"Total on {t.get('vm_size') or 'Azure VM'}", f"{t['total_s']} s",
+                    t.get("location", ""), delta_color="off")
     if data["log"]:
         st.subheader(f"Execution log: {data['log_name']}")
         st.code(data["log"][-6000:], language="bash")

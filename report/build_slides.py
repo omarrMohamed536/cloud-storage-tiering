@@ -58,13 +58,13 @@ def main():
 
     s = slide(prs, "Learning-Based Hot and Cold Data Classification for Cost-Efficient Cloud Storage Tiering",
               "Introduce the team and the one-line idea: we let a model decide which S3 storage class each piece of "
-              "data should live in, and we run that decision pipeline on AWS.", "CS489 Cloud Computing - Phase 2")
+              "data should live in, and we run that decision pipeline on Microsoft Azure.", "CS489 Cloud Computing - Phase 2")
     text(s, 0.6, 2.6, 12, 0.6, "Ahmed Mohamed Tarek  ·  Omar Mohamed Ahmed  ·  Sandra Philip  ·  Janna Emad", 18, MUTED)
     text(s, 0.6, 3.2, 12, 0.6, "Supervised by Dr. Rabab Nabawy  ·  MSA University", 16, MUTED)
     stat(s, 0.6, 4.5, f"{sv('Pop1','ml_forecast_cost'):.0f}% / {sv('Pop2','ml_forecast_cost'):.0f}%",
          "simulated S3 cost saving vs. S3 Standard (Pop1 / Pop2)", ORANGE)
     stat(s, 5.0, 4.5, f"{sv('Pop1','rule_last_access'):.0f}% / {sv('Pop2','rule_last_access'):.0f}%", "rule baseline saving")
-    stat(s, 9.2, 4.5, "$0", "cloud spend (Free Tier / lab credit)")
+    stat(s, 9.2, 4.5, "$0", "cloud spend (Azure for Students credit)")
 
     s = slide(prs, "Problem: the right storage class depends on future access",
               "Explain the price asymmetry: cold tiers are 6x cheaper to store but charge for every read and have "
@@ -86,11 +86,12 @@ def main():
         "Pop1: 12,759 namespaces × 32 weeks  ·  Pop2: 4,954 namespaces × 48 weeks  ·  weekly accesses and bytes stored",
         "66,151 decision samples, 19 features from the past only (recency, frequency, trend, volume, age)",
         "Chronological split: earliest weeks train, next week validates, latest half tests",
-        "Stored in Amazon S3: raw/ and processed/ prefixes, encrypted, public access blocked"], 20)
+        "Stored in Azure Blob Storage: raw/ and processed/ prefixes, encrypted, no public access"], 20)
 
-    s = slide(prs, "Cloud architecture on AWS", "Walk through Fig. 1: deploy.sh creates the bucket, uploads data "
-              "and code, launches a t3.micro with the lab role. The instance runs the three steps, writes results "
-              "and its log to S3 and terminates itself.", "Architecture")
+    s = slide(prs, "Cloud architecture on Microsoft Azure", "Walk through Fig. 1: deploy.sh, run from Azure Cloud "
+              "Shell, creates the storage account, uploads data and code, and launches a small Linux VM with a "
+              "short-lived SAS token. The VM runs the three steps, writes results and its log to Blob Storage and "
+              "shuts down; the script then deletes it.", "Architecture")
     s.shapes.add_picture(fig("fig1_architecture.png"), Inches(0.9), Inches(1.6), height=Inches(5.6))
 
     s = slide(prs, "Methods: baseline vs. proposed", "The baseline is the rule operators configure by hand. The "
@@ -116,17 +117,19 @@ def main():
               "Intelligent-Tiering, which has no retrieval fee, becomes the safer choice.", "Discussion")
     s.shapes.add_picture(fig("fig3_sensitivity.png"), Inches(0.8), Inches(1.6), width=Inches(11.7))
 
-    s = slide(prs, "Cloud execution", "Show the S3 bucket, the run log and the terminated instance. Numbers come "
-              "from results/cloud/cloud_timing.json.", "Cloud")
+    s = slide(prs, "Cloud execution on Azure", "Show the storage container, the run log and the deleted VM in the "
+              "activity log. Numbers come from results/cloud/cloud_timing.json.", "Cloud")
+    vm = (timing.get("vm_size") or "Azure VM") if timing else "B-series VM"
+    loc = (timing.get("location") or "") if timing else "allowed region"
     if timing:
-        stat(s, 0.6, 2.0, f"{timing['total_s']} s", "end-to-end on EC2 t3.micro")
+        stat(s, 0.6, 2.0, f"{timing['total_s']} s", f"end-to-end on {vm}")
         stat(s, 4.8, 2.0, f"{timing['train_eval_s']} s", "training + evaluation (both traces)")
         stat(s, 9.0, 2.0, f"{timing['inference_s']} s", "inference, tier plans")
     else:
-        text(s, 0.6, 2.0, 12, 1, "[Fill after the EC2 run: rebuild with --cloud results/cloud]", 20, ORANGE, True)
-    text(s, 0.6, 4.2, 12, 3, ["Region us-east-1 · t3.micro · Amazon Linux 2023 · Python 3.11 · scikit-learn 1.6.1",
-                              "Deterministic: identical numbers locally and on EC2 (random_state 42, pinned versions)",
-                              "Cost to the team: $0 (Free Tier / Learner Lab credit); instance self-terminates"], 18)
+        text(s, 0.6, 2.0, 12, 1, "[Fill after the Azure run: rebuild with --cloud results/cloud]", 20, ORANGE, True)
+    text(s, 0.6, 4.2, 12, 3, [f"Azure {loc} · {vm} · Ubuntu 24.04 · Python {(timing or {}).get('python', '3.12')} · scikit-learn 1.6.1",
+                              "Deterministic: same costs locally and on Azure (random_state 42, pinned versions)",
+                              "Cost to the team: $0 (Azure for Students credit, no card); VM deleted after the run"], 18)
 
     s = slide(prs, "Limitations and next steps", "Be direct about the assumptions; examiners value honesty about "
               "simulated costs.", "Outlook")
@@ -135,15 +138,15 @@ def main():
                              "Two traces, one validation week"], 18)
     text(s, 6.9, 1.8, 6, 5, ["Final phase", "Rolling validation, quantile forecasts",
                              "Hybrid with Intelligent-Tiering when uncertain",
-                             "Apply plans with S3 Batch Operations, schedule with EventBridge"], 18)
+                             "Price Azure Hot/Cool/Cold tiers too; schedule with Azure Functions"], 18)
 
-    s = slide(prs, "Live demo", "Follow DEMO.md. Keep the CloudShell window and the S3 console open in two tabs "
+    s = slide(prs, "Live demo", "Follow DEMO.md. Keep Azure Cloud Shell and the storage account open in two tabs "
               "before you start.", "Demo")
-    text(s, 0.6, 1.8, 12, 5, ["1  CloudShell: bash cloud/deploy.sh  (bucket, upload, launch)",
-                              "2  EC2 console: instance running with LabInstanceProfile",
-                              "3  S3 console: processed/, models/, results/ appear; open the run log",
+    text(s, 0.6, 1.8, 12, 5, ["1  Cloud Shell: bash cloud/deploy.sh  (storage, upload, launch VM)",
+                              "2  Portal > Virtual machines: hotcold-run running, no inbound ports",
+                              "3  Storage account > Containers > tiering: processed/, models/, results/, logs/",
                               "4  Open results/summary.csv and tiering_plan_Pop1.csv",
-                              "5  Instance terminated; bash cloud/teardown.sh"], 22)
+                              "5  VM deleted by collect.sh; bash cloud/teardown.sh after grading"], 22)
     prs.save(a.out)
     print("slides written to", a.out)
 
