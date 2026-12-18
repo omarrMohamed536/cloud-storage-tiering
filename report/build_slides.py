@@ -64,7 +64,7 @@ def main():
     stat(s, 0.6, 4.5, f"{sv('Pop1','ml_forecast_cost'):.0f}% / {sv('Pop2','ml_forecast_cost'):.0f}%",
          "simulated S3 cost saving vs. S3 Standard (Pop1 / Pop2)", ORANGE)
     stat(s, 5.0, 4.5, f"{sv('Pop1','rule_last_access'):.0f}% / {sv('Pop2','rule_last_access'):.0f}%", "rule baseline saving")
-    stat(s, 9.2, 4.5, "$0", "cloud spend (Free Tier / lab credit)")
+    stat(s, 9.2, 4.5, "$0", "cloud spend (AWS Free Tier)")
 
     s = slide(prs, "Problem: the right storage class depends on future access",
               "Explain the price asymmetry: cold tiers are 6x cheaper to store but charge for every read and have "
@@ -89,7 +89,7 @@ def main():
         "Stored in Amazon S3: raw/ and processed/ prefixes, encrypted, public access blocked"], 20)
 
     s = slide(prs, "Cloud architecture on AWS", "Walk through Fig. 1: deploy.sh creates the bucket, uploads data "
-              "and code, launches a t3.micro with the lab role. The instance runs the three steps, writes results "
+              "and code, launches a t3.micro with a least-privilege IAM role. The instance runs the three steps, writes results "
               "and its log to S3 and terminates itself.", "Architecture")
     s.shapes.add_picture(fig("fig1_architecture.png"), Inches(0.9), Inches(1.6), height=Inches(5.6))
 
@@ -125,8 +125,8 @@ def main():
     else:
         text(s, 0.6, 2.0, 12, 1, "[Fill after the EC2 run: rebuild with --cloud results/cloud]", 20, ORANGE, True)
     text(s, 0.6, 4.2, 12, 3, ["Region us-east-1 · t3.micro · Amazon Linux 2023 · Python 3.11 · scikit-learn 1.6.1",
-                              "Deterministic: identical numbers locally and on EC2 (random_state 42, pinned versions)",
-                              "Cost to the team: $0 (Free Tier / Learner Lab credit); instance self-terminates"], 18)
+                              "Deterministic: same costs locally and on EC2 (random_state 42, pinned versions)",
+                              "Cost to the team: $0 (AWS Free Tier); instance self-terminates"], 18)
 
     s = slide(prs, "Limitations and next steps", "Be direct about the assumptions; examiners value honesty about "
               "simulated costs.", "Outlook")
@@ -140,7 +140,7 @@ def main():
     s = slide(prs, "Live demo", "Follow DEMO.md. Keep the CloudShell window and the S3 console open in two tabs "
               "before you start.", "Demo")
     text(s, 0.6, 1.8, 12, 5, ["1  CloudShell: bash cloud/deploy.sh  (bucket, upload, launch)",
-                              "2  EC2 console: instance running with LabInstanceProfile",
+                              "2  EC2 console: instance running with role hotcold-tiering-ec2",
                               "3  S3 console: processed/, models/, results/ appear; open the run log",
                               "4  Open results/summary.csv and tiering_plan_Pop1.csv",
                               "5  Instance terminated; bash cloud/teardown.sh"], 22)
