@@ -5,8 +5,8 @@
 Data source (sidebar):
   Local      reads results/local (after `python run_local.py`)
   AWS S3     reads s3://<bucket>/results/ live, written by the EC2 run
-             (needs AWS credentials in the environment, e.g. the Learner Lab
-             "AWS Details" keys in ~/.aws/credentials)
+             (needs AWS credentials on the laptop: `aws configure` with an
+             access key of an IAM user that can read the bucket)
 """
 import io
 import json
@@ -113,7 +113,7 @@ try:
 except Exception as e:  # noqa: BLE001
     st.error(f"Could not read results: {e}")
     if kind == "AWS S3":
-        st.caption("Check that your AWS credentials are set (Learner Lab: AWS Details > AWS CLI, paste into "
+        st.caption("Check that your AWS credentials are set (`aws configure`, saved in "
                    "~/.aws/credentials) and that the session has not expired.")
     st.stop()
 

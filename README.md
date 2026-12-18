@@ -37,34 +37,35 @@ run_local.sh         same pipeline on a laptop (development only)
 report/              report builder and the generated Phase 2 report
 ```
 
-## Run on AWS (about 10 minutes, no cost to you)
+## Run on AWS (about 15 minutes, inside the Free Tier)
 
-Works in AWS Academy Learner Lab (uses the existing `LabInstanceProfile`) and in a normal
-account inside the Free Tier (`t3.micro`, a few MB in S3).
+Works in a normal AWS account (it creates its own least-privilege IAM role) and in AWS
+Academy Learner Lab (it uses the existing `LabInstanceProfile`).
 
-1. Start the lab, open the AWS console, then open **CloudShell** (top bar icon), region **us-east-1**.
+1. Sign in to the AWS console, set the region (top right) to **US East (N. Virginia) us-east-1**,
+   and open **CloudShell** (the `>_` icon in the top bar).
 2. Get the code and run:
    ```bash
    git clone https://github.com/omarrMohamed536/cloud-storage-tiering.git
    cd cloud-storage-tiering
    bash cloud/deploy.sh
    ```
-3. The script prints the instance id, waits until the run finishes and the instance has
-   terminated, then shows `results/cloud/cloud_timing.json` and `summary.csv`.
+3. The script creates the bucket, uploads data and code, creates the IAM role, launches the
+   instance, waits until the run finishes and the instance has terminated, then shows
+   `results/cloud/cloud_timing.json` and `summary.csv`.
 4. Take the console screenshots listed in the report appendix (S3 bucket folders, EC2
-   instance while running and terminated, run log in `logs/`, Billing/credit page).
-5. Download `results/cloud/` (CloudShell: *Actions > Download file*) and rebuild the report
-   and slides with the cloud timings (`pip install -r requirements-dev.txt`):
-   `python3 report/build_report.py --cloud results/cloud` and
-   `python3 report/build_slides.py --cloud results/cloud`.
-6. When the report is final: `bash cloud/teardown.sh`.
-
-Outside Learner Lab, create an instance profile whose role can read and write the bucket
-and pass it with `INSTANCE_PROFILE=<name> bash cloud/deploy.sh`.
+   instance while running and terminated, run log in `logs/`, Billing / Free Tier page).
+5. Download the results: `zip -r cloud_results.zip results/cloud`, then CloudShell
+   *Actions > Download file* with path `cloud-storage-tiering/cloud_results.zip`. Unzip it into
+   the repository and rebuild the report and slides with the cloud timings
+   (`pip install -r requirements-dev.txt`):
+   `python report/build_report.py --cloud results/cloud` and
+   `python report/build_slides.py --cloud results/cloud`.
+6. When the report is final: `bash cloud/teardown.sh` (deletes the instance, bucket and IAM role).
 
 **What could bill:** only the EC2 instance (t3.micro, about $0.0104/h, Free Tier eligible)
-while it runs, and S3 storage of about 15 MB. The instance terminates itself, and
-`teardown.sh` removes the bucket.
+while it runs, its public IPv4 address while it runs, and about 15 MB in S3. The instance
+terminates itself, and `teardown.sh` removes the bucket and role.
 
 ## Run locally
 
@@ -94,9 +95,9 @@ the tier plan per namespace (with a what-if slider for the read size), and the c
 (timings and execution log). In the sidebar choose the data source:
 
 - **Local**: `results/local` from `python run_local.py`.
-- **AWS S3**: reads `s3://hotcold-tiering-<account-id>/results/` live after `cloud/deploy.sh`.
-  Put the Learner Lab keys (*AWS Details > AWS CLI: Show*) into `%USERPROFILE%\.aws\credentials`
-  (Windows) or `~/.aws/credentials`. Lab keys expire when the lab session ends.
+- **Local** with the folder `results/cloud` shows the EC2 run without any AWS keys.
+- **AWS S3**: reads `s3://hotcold-tiering-<account-id>/results/` live after `cloud/deploy.sh`;
+  needs AWS credentials on the laptop (`aws configure`).
 
 ## Dataset
 

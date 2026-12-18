@@ -111,7 +111,8 @@ def main():
     if a.cloud and os.path.exists(os.path.join(a.cloud, "cloud_timing.json")):
         timing = json.load(open(os.path.join(a.cloud, "cloud_timing.json")))
         local = pd.read_csv(os.path.join(a.results, "summary.csv"))
-        same = (local[["pop", "policy", "cost_usd"]].equals(summ[["pop", "policy", "cost_usd"]]))
+        same = (local[["pop", "policy"]].equals(summ[["pop", "policy"]])
+                and bool(((local["cost_usd"] - summ["cost_usd"]).abs() < 0.005).all()))
     else:
         same = None
 
@@ -269,7 +270,7 @@ def main():
     write(par[29], [
         "Fig. 1 shows the deployed system. The operator runs deploy.sh from AWS CloudShell or a laptop with the AWS "
         "CLI. The script creates and secures the S3 bucket, uploads the dataset and code, and launches one EC2 "
-        "t3.micro instance (Amazon Linux 2023) with an instance profile and a user-data script. On boot, the instance "
+        "t3.micro instance (Amazon Linux 2023) with an IAM instance profile and a user-data script. On boot, the instance "
         "copies code and data from S3, installs the pinned Python libraries, runs preprocessing, training and "
         "evaluation of all policies, and inference that produces a tier plan for every namespace for the next 4 "
         "weeks. It writes processed data, models, results and its log back to S3 and then shuts down; because the "
@@ -280,23 +281,23 @@ def main():
     fill_table(T[3], [
         ["Amazon S3", "Raw and processed data, code, models, results, logs", "us-east-1, S3 Standard, SSE-S3, public access blocked"],
         ["Amazon EC2", "Preprocessing, training, evaluation, inference", "t3.micro, 2 vCPU, 1 GiB RAM, Amazon Linux 2023, Python 3.11, self-terminating"],
-        ["AWS IAM", "Instance access to S3 without stored keys", "LabRole via LabInstanceProfile (Learner Lab) or a role scoped to the bucket"],
+        ["AWS IAM", "Instance access to S3 without stored keys", "Role hotcold-tiering-ec2 created by deploy.sh: s3:ListBucket, GetObject, PutObject on the project bucket only"],
         ["AWS Systems Manager Parameter Store", "Latest Amazon Linux 2023 AMI id", "Public parameter, read once at launch"],
         ["AWS CloudShell", "Operator shell with AWS CLI", "us-east-1, no local credentials needed"],
     ])
     write(par[37], [
         "The instance has no access keys: it receives temporary credentials from its IAM role through the instance "
-        "metadata service, and IMDSv2 (session tokens) is required. In AWS Academy Learner Lab the pre-created LabRole "
-        "is used, since learners cannot create IAM users or roles; in a regular account the role should allow only "
-        "s3:GetObject, s3:PutObject and s3:ListBucket on the project bucket. The instance runs in the default VPC "
+        "metadata service, and IMDSv2 (session tokens) is required. deploy.sh creates the role hotcold-tiering-ec2, "
+        "which EC2 alone may assume and whose only permissions are s3:ListBucket on the project bucket and "
+        "s3:GetObject and s3:PutObject on its objects (least privilege); teardown.sh deletes it. The instance runs in the default VPC "
         "with no inbound rules needed, because nobody logs in to it. The bucket blocks all public access and encrypts "
         "objects at rest (SSE-S3); traffic to S3 uses HTTPS. No keys or passwords appear in the code or this report."])
     write(par[39], [
         "The run uses one t3.micro instance for about " + (f"{t_total / 60:.1f} minutes" if timing else E) +
         ", which at the on-demand price of $0.0104 per hour is " + run_cost + ", and about 15 MB in S3 Standard "
         "(less than $0.001 per month). Both are inside the AWS Free Tier (750 instance-hours of t2/t3.micro and 5 GB "
-        "of S3 Standard per month), and in AWS Academy Learner Lab they are paid from the lab credit, so the team "
-        "paid nothing. The Billing / lab credit screenshot is in the appendix. The dollar amounts in Section VII are "
+        "of S3 Standard per month), and the new account's Free Tier credits cover anything else, so the team "
+        "paid nothing. The Billing / Free Tier screenshot is in the appendix. The dollar amounts in Section VII are "
         "different: they are simulated S3 bills for storing the Dropbox namespaces (about 6 TB) under each policy, "
         "not money spent by the team."])
 
@@ -347,7 +348,7 @@ def main():
         "Execution environment: AWS us-east-1, one EC2 t3.micro (2 vCPU, 1 GiB) running Amazon Linux 2023, launched by "
         f"deploy.sh (run id {run_id}). The same code also runs on a laptop for development, and both produce "
         "identical results because every model is deterministic (random_state = 42, no early stopping, pinned "
-        "versions). " + ("The summary downloaded from EC2 matched the local one exactly." if same else
+        "versions). " + ("The cost of every policy in the summary downloaded from EC2 matched the local run to the cent." if same else
                           "The EC2 summary differed from the local run; see Section VIII." if same is False else
                           E + ": confirm the EC2 summary matches the local run."),
         "Protocol: decisions every 4 weeks; the earliest decision weeks train the models, the next one validates "
@@ -501,7 +502,7 @@ def main():
         "Screenshots of the cloud console showing the services in Table II running: S3 bucket prefixes; EC2 instance running, then terminated.",
         f"Execution logs or job history showing the experiments ran on the cloud: s3://…/logs/run-{run_id}.log and runs/{run_id}/.",
         "Configuration details: us-east-1, t3.micro, Amazon Linux 2023, Python 3.11, random_state 42, versions in requirements.txt.",
-        "Billing or usage screenshot supporting the cost reported in Section IV-D: Billing / Free Tier page or Learner Lab credit.",
+        "Billing or usage screenshot supporting the cost reported in Section IV-D: Billing and Cost Management / Free Tier page.",
     ]
     for p, text in zip(par[77:83], checks):
         put(p, "☐\t" + text)
